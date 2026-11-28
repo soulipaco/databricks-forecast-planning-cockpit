@@ -1,15 +1,35 @@
-# Can one Databricks SQL function replace a forecasting pipeline?
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="portfolio/readme_banner.png">
+    <img src="portfolio/readme_banner.png" alt="Banner with the benchmark's headline: one SQL function beat my tuned forecasting pipeline. Three score cards give the median series error, lower being better: 17.1% for Databricks ai_forecast v2, 19.5% for tuned Prophet and 25.0% for the weekly baseline. v2 was the most accurate on 17 of 21 series, but it forecast 14% low. Chips below note 21 series, 12 monthly origins, a 28-day horizon, 756/756 forecasts and a protocol frozen before 2025." width="100%">
+  </picture>
+</p>
 
-![One SQL function beat my tuned forecasting pipeline](portfolio/readme_banner.png)
+<h1 align="center">Can one Databricks SQL function replace a forecasting pipeline?</h1>
 
-[![CI](https://github.com/soulipaco/databricks-forecast-planning-cockpit/actions/workflows/ci.yml/badge.svg)](https://github.com/soulipaco/databricks-forecast-planning-cockpit/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-informational.svg)](LICENSE)
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](pyproject.toml)
-[![Protocol](https://img.shields.io/badge/protocol-frozen%20before%202025-success.svg)](evidence/freeze_manifest.json)
-[![Cells](https://img.shields.io/badge/scored%20cells-756%2F756-success.svg)](evidence/leaderboard.csv)
-[![Release](https://img.shields.io/github/v/release/soulipaco/databricks-forecast-planning-cockpit)](https://github.com/soulipaco/databricks-forecast-planning-cockpit/releases)
+<h3 align="center">A pre-registered benchmark for teams who forecast on Databricks: one SQL function against a tuned Prophet pipeline, on a year of NYC 311 demand.</h3>
+<p align="center"><em>It was the most accurate on 17 of 21 series and still forecast 14.3% too little demand, so under the rule written before the test it does not qualify yet.</em></p>
+
+<p align="center"><a href="#quick-start"><b>Run the checks locally, no Databricks account needed</b></a> &nbsp;·&nbsp; <a href="evidence/README.md"><b>Trace every number to its evidence</b></a></p>
+
+<p align="center">
+  <a href="https://github.com/soulipaco/databricks-forecast-planning-cockpit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/soulipaco/databricks-forecast-planning-cockpit/ci.yml?branch=main&style=flat-square&label=CI&labelColor=1e2a32" alt="CI status"></a>
+  <a href="https://github.com/soulipaco/databricks-forecast-planning-cockpit/releases"><img src="https://img.shields.io/github/v/release/soulipaco/databricks-forecast-planning-cockpit?style=flat-square&labelColor=1e2a32&color=c2672f" alt="Latest release"></a>
+  <a href="evidence/freeze_manifest.json"><img src="https://img.shields.io/badge/protocol-frozen_before_2025-c2672f?style=flat-square&labelColor=1e2a32" alt="Protocol frozen before 2025"></a>
+  <a href="evidence/leaderboard.csv"><img src="https://img.shields.io/badge/scored_cells-756%2F756-c2672f?style=flat-square&labelColor=1e2a32" alt="756 of 756 scored cells"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12_%7C_3.13-c2672f?style=flat-square&logo=python&logoColor=white&labelColor=1e2a32" alt="Python 3.12 or 3.13"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-c2672f?style=flat-square&labelColor=1e2a32" alt="MIT licence"></a>
+</p>
 
 > A frozen-protocol benchmark of Databricks **`ai_forecast` v2** against a **tuned Prophet** pipeline and a **weekly seasonal baseline** on NYC 311 daily service requests: 21 series, 12 monthly forecast origins in 2025, a 28-day horizon. Every prediction is stored in Delta and served through a code-managed AI/BI dashboard.
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>Executed</b><br><sub>All 756 of 756 score cells (21 series × 12 monthly 2025 origins × 3 models), with 0 failed attempts. v2 ran as 252 SQL queries in a Databricks trial workspace, none served from the cache. The run was persisted to Delta with exact readback, and the headline recomputed three ways.</sub></td>
+    <td width="34%" valign="top"><b>Not executed, and it says so</b><br><sub>v2 could not run on Databricks Free Edition. No monetary cost was measured, and runtime is not like-for-like (v2 in a SQL warehouse, Prophet locally). The claims ledger is self-reviewed with no independent human reviewer, and dashboard inspection is still open.</sub></td>
+    <td width="33%" valign="top"><b>Not claimed</b><br><sub>Not a drop-in replacement: v2 forecast 14.3% below actual demand and fails the pre-registered bias gate. No universal winner or equivalence from 21 series of one dataset, and no staffing, capacity or savings claim.</sub></td>
+  </tr>
+</table>
 
 **One SQL function, with no training code and no tuning, was more accurate than a tuned Prophet pipeline.** It had the lowest error on 17 of 21 series and in every complaint family. The one thing to watch is bias: it forecast about 14% less demand than actually arrived. Under the stricter rule written down before any 2025 data was downloaded, which requires low bias as well as accuracy, it does not yet qualify as a drop-in replacement. A bias check or calibration closes that gap.
 
@@ -51,6 +71,11 @@ SELECT * FROM ai_forecast(TABLE(history), horizon => '2025-12-28',
 | Heat / hot water | **37.9%** | 41.9% | 45.4% | −25.4% | 0.0% |
 | Residential noise | **35.3%** | 58.4% | 45.4% | −25.9% | +1.7% |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/verdict-dark.svg">
+  <img src="docs/img/verdict-light.svg" alt="The pre-registered practically-competitive rule, applied gate by gate to ai_forecast v2 against tuned Prophet: error passes (12.4% better, where at most 5% worse was allowed), completed cells pass (252 of 252, where at least 95% was required), and bias fails (13.8 points worse, where at most 2 were allowed: -14.3% against +0.5%), so v2 does not qualify as a drop-in replacement yet." width="100%">
+</picture>
+
 - **Verdict under the pre-registered rule:** "practically competitive" means error no more than 5% worse than Prophet **and** absolute bias no more than 2 points worse. v2 is 12% better on error but 13.8 points worse on bias, so it does **not** qualify yet.
 - **The shortfall is not one bad month.** v2 was below actual demand at every one of the 12 origins; the largest gap was at the December 2024 origin (−39.4%):
 
@@ -78,7 +103,15 @@ Every number above is recomputed three ways (the Python summary, SQL over the pe
 
 Every model received exactly the last 1,095 days before each origin. The baseline repeats the last observed week. v2 queries carried unique tags, and query history confirmed that none of the 252 queries was served from the result cache.
 
-## Architecture
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/how-it-works-dark.svg">
+  <img src="docs/img/how-it-works-light.svg" alt="How the benchmark runs, in five steps. Data: NYC 311 service requests from NYC Open Data become reconciled, hashed monthly snapshots and a daily Silver table of 21 series by 1,826 days. Freeze: the protocol, config, series, tuning and 2024 development run are hash-locked before any 2025 data is downloaded, and every later stage re-checks the hashes. Models: ai_forecast v2 as one SQL call in a serverless SQL warehouse, tuned Prophet with 20 Optuna trials per series, and a weekly naive model, each given the last 1,095 days before each origin. Scoring: a fixed grid of 21 series by 12 origins by 28 days by 3 models, with failed attempts kept, completes 756 of 756 cells. Outputs: Delta tables behind an AI/BI dashboard that reads stored rows only, and the evidence files." width="100%">
+</picture>
+
+<details>
+<summary>The same flow as a Mermaid chart</summary>
 
 ```mermaid
 flowchart LR
@@ -93,6 +126,8 @@ flowchart LR
   H --> I["AI/BI dashboard<br/>(reads stored rows only)"]
   G --> J["evidence/<br/>leaderboard, claims,<br/>release manifest"]
 ```
+
+</details>
 
 | Stage | Code |
 |---|---|
@@ -164,6 +199,20 @@ Each stage refuses to run if a frozen input has changed. In a three-repeat test,
 - v2 ran in a Databricks trial workspace, while naïve and Prophet ran locally.
 - The results cover 21 series and 12 origins, so they support no universal winner or equivalence claim.
 - 311 service requests are not call-centre staffing; no capacity or savings claims are made.
+
+## The stack
+
+| | Its part here |
+|---|---|
+| ![Databricks](https://img.shields.io/badge/Databricks-ai__forecast_v2-FF3621?style=flat-square&logo=databricks&logoColor=white) | The model under test: `ai_forecast` v2 as one SQL call in a serverless SQL warehouse. Unity Catalog Delta tables hold runs, attempts, forecasts and scores; a code-managed AI/BI dashboard reads them; an Asset Bundle defines the unscheduled jobs. |
+| ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white) | Ingestion, Silver, the freeze gate, scoring and every final benchmark stage (`nyc311_forecast`). |
+| ![Prophet](https://img.shields.io/badge/Prophet-tuned_pipeline-1e2a32?style=flat-square) ![Optuna](https://img.shields.io/badge/Optuna-20_trials%2Fseries-1e2a32?style=flat-square) | The tuned pipeline v2 is measured against, tuned on 2024 only (optional extra `prophet`, with pandas). |
+| ![Databricks SDK](https://img.shields.io/badge/databricks--sdk-workspace_calls-1e2a32?style=flat-square) | Workspace loads, Delta persistence with readback and dashboard deployment from `scripts/` (optional extra `platform`). |
+| ![matplotlib](https://img.shields.io/badge/matplotlib-figures-11557C?style=flat-square) | The PNG result figures under `portfolio/`, drawn from stored results only. |
+| ![uv](https://img.shields.io/badge/uv-locked_env-DE5FE9?style=flat-square&logo=uv&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-85_tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Ruff](https://img.shields.io/badge/Ruff-lint-D7FF64?style=flat-square&logo=ruff&logoColor=black) | The locked environment (`uv.lock`), the test suite and the linter. |
+| ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF?style=flat-square&logo=githubactions&logoColor=white) | On every push: a locked install, Ruff, the 85 tests and a package build, with no cloud secrets. |
+
+The two code-drawn figures in this README (how it works, and the verdict) are drawn by [`docs/brand/build.py`](docs/brand/build.py) from the evidence files, so they cannot drift from them. The PNG figures are drawn by the scripts listed in [`portfolio/README.md`](portfolio/README.md).
 
 ## Credits
 
