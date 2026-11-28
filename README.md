@@ -31,7 +31,7 @@
   </tr>
 </table>
 
-**One SQL function, with no training code and no tuning, was more accurate than a tuned Prophet pipeline.** It had the lowest error on 17 of 21 series and in every complaint family. The one thing to watch is bias: it forecast about 14% less demand than actually arrived. Under the stricter rule written down before any 2025 data was downloaded, which requires low bias as well as accuracy, it does not yet qualify as a drop-in replacement. A bias check or calibration closes that gap.
+**One SQL function, with no training code and no tuning, was more accurate than a tuned Prophet pipeline.** It had the lowest error on 17 of 21 series and in every complaint family. The one thing to watch is bias: it forecast about 14% less demand than actually arrived. Under the stricter rule written down before any 2025 data was downloaded, which requires low bias as well as accuracy, it does not yet qualify as a drop-in replacement. A bias check or calibration may close that gap; that is not tested here.
 
 ```sql
 -- the entire model step on the v2 side
